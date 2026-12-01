@@ -8,7 +8,7 @@ class AppConfig {
     public readonly port = 4000;
 
     // The only origin allowed to call this server (exact match, no trailing slash):
-    public readonly clientUrl = "https://sherman-crypto-tracker.firebaseapp.com";
+    public readonly clientUrl = "https://crypto-tracker-virid-seven.vercel.app";
 
     // The AI key lives only in the OPENAI_API_KEY env variable (.env locally, Vercel in prod):
     public readonly openAiKey = process.env.OPENAI_API_KEY;
