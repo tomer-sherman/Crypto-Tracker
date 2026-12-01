@@ -1,28 +1,26 @@
 /*
     This file asks the AI whether a coin is worth buying. It first fetches the coin's
     market numbers from the API, then builds a prompt out of them and sends it to the
-    gpt service. The answer comes back as json text, gets cleaned up, and is returned
-    to the page that asked for it.
+    gpt service (which goes through our backend). The answer comes back as json text,
+    gets cleaned up, and is returned to the page that asked for it.
 */
 
 import axios from "axios";
 import { adaptAiInfo, AiInfoApiData, AiInfoModel } from "../models/ai-info-model";
 import { gptService } from "./gpt-service";
 import { appConfig } from "../utils/app-config";
-import { notify } from "../utils/notify";
 
 import { AiAnswerModel } from "../models/ai-answer-model";
 import { jsonSanitizer } from "../utils/json-sanitizer";
 
 class PromptService {
-    // Gets an AI opinion on one coin
-    public async getAiInsight(coinId: string): Promise<AiAnswerModel | void> {
+    // Gets an AI opinion on one coin. Throws if any step fails, so the card can show it's offline
+    public async getAiInsight(coinId: string): Promise<AiAnswerModel> {
 
-        try {
-            const info = await this.getAiInfo(coinId);
+        const info = await this.getAiInfo(coinId);
 
-            const systemPrompt = "You are an expert crypto coin trader and mentor for other traders.";
-            const userPrompt = `
+        const systemPrompt = "You are an expert crypto coin trader and mentor for other traders.";
+        const userPrompt = `
         Help me decide if I should buy ${coinId} or not. 
         Use this info below to give an accurate answer:
 
@@ -39,15 +37,10 @@ class PromptService {
 
         RETURN YOUR ANSWER ONLY IN THIS JSON FORMAT!!!!.
         `
-            const completion = await gptService.getCompletion(systemPrompt, userPrompt);
-            const aiInsight = jsonSanitizer.sanitize(completion);
+        const completion = await gptService.getCompletion(systemPrompt, userPrompt);
+        const aiInsight = jsonSanitizer.sanitize(completion);
 
-            return aiInsight;
-
-        } catch (err: any) { notify.error(err.message) }
-
-
-
+        return aiInsight;
     }
 
 
